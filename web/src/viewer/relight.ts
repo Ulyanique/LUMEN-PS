@@ -33,11 +33,11 @@ void main() {
   }
   vec3 bg;
   if (uBackdrop > 0.5) {
-    vec2 c = floor(vUv * vec2(34.0, 20.0));
+    vec2 c = floor(vUv * vec2(36.0, 22.0));
     float k = mod(c.x + c.y, 2.0);
-    bg = mix(vec3(0.14, 0.13, 0.11), vec3(0.09, 0.08, 0.07), k);
+    bg = mix(vec3(0.095, 0.095, 0.102), vec3(0.062, 0.062, 0.068), k);
   } else {
-    bg = vec3(0.04, 0.035, 0.03);
+    bg = vec3(0.032, 0.032, 0.035);
   }
 
   vec3 n = texture(uN, uv).rgb * 2.0 - 1.0;

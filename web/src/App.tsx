@@ -652,26 +652,26 @@ export default function App() {
       {/* ВЕРХНЯЯ ПАНЕЛЬ */}
       <header className="topbar">
         <div className="brand">
-          <img
-            className="brand-logo"
-            src="./brand/lumen-ps-horizontal-dark.svg"
-            alt="LUMEN-PS"
-            width={920}
-            height={256}
+          <button
+            type="button"
+            className="brand-mark"
             onClick={returnToBoot}
             title="Вернуться к списку сессий"
-          />
-          <span className="model">МОДЕЛЬ&nbsp;PS&#8209;4 · ВЕБ&#8209;ВЕРСИЯ (100% В БРАУЗЕРЕ)</span>
+          >
+            LUMEN&#8209;PS
+          </button>
+          <span className="brand-sep" aria-hidden="true" />
+          <span className="model">
+            {currentSession ? currentSession.name : 'Фотометрическое стерео · Браузерная сборка'}
+          </span>
         </div>
         <div className="topbar-actions">
           <div
-            className={`pill ${jobRunning ? 'pill--busy' : 'pill--ok'}`}
-            title="Статус браузерного вычислительного ядра"
+            className={`status-indicator ${jobRunning ? 'is-busy' : 'is-ok'}`}
+            title="Статус вычислительного ядра"
           >
             <span className="led" />
-            <span className="pill-text">
-              {jobRunning ? 'идёт реконструкция…' : 'WebGL2 + Worker готовы'}
-            </span>
+            <span>{jobRunning ? 'расчёт…' : 'локально'}</span>
           </div>
         </div>
       </header>
@@ -680,34 +680,15 @@ export default function App() {
       {!currentSession && (
         <section className="boot">
           <div className="boot-core">
-            <div className="boot-sweep" aria-hidden="true" />
-            <img
-              className="boot-logo"
-              src="./brand/lumen-ps-symbol-dark.svg"
-              alt=""
-              width={256}
-              height={256}
-            />
-            <h1 className="boot-title">
-              <img
-                src="./brand/lumen-ps-wordmark-dark.svg"
-                alt="LUMEN-PS"
-                width={566}
-                height={112}
-              />
-            </h1>
-            <p className="boot-sub">
-              Превратите четыре скана планшетного сканера (0°, 90°, 180°, 270°) в 16-битные карты
-              нормалей, альбедо, шероховатости, высот и альфа-маски — прямо в браузере, без отправки
-              файлов на сервер.
-            </p>
-
-            <div className="boot-device">
-              <span className="led" style={{ background: 'var(--ok)', color: 'var(--ok)' }} />
-              <span>
-                локальный движок · <b>Web Worker + FFT + WebGL2 PBR</b> · хранилище IndexedDB
-              </span>
+            <div className="boot-head">
+              <h1 className="boot-wordmark">LUMEN&#8209;PS</h1>
+              <span className="boot-version">Web Worker · FFT · WebGL2</span>
             </div>
+            <p className="boot-sub">
+              Реконструкция 16-битных карт нормалей, альбедо, шероховатости, высот и альфа-маски по
+              четырём сканам планшетного сканера (0°, 90°, 180°, 270°). Все вычисления выполняются
+              локально в браузере.
+            </p>
 
             <div className="boot-actions">
               <button
@@ -724,7 +705,7 @@ export default function App() {
                 disabled={demoLoading}
                 onClick={() => handleLaunchDemo('kiwi', false)}
               >
-                {demoLoading ? 'Загрузка демо…' : 'Демо: лист киви'}
+                {demoLoading ? 'Загрузка…' : 'Демо: лист киви'}
               </button>
               <button
                 className="btn btn--ghost"
@@ -736,12 +717,10 @@ export default function App() {
             </div>
 
             <div className="boot-recent">
-              <div className="eyebrow">Сессии в браузере (IndexedDB)</div>
+              <div className="eyebrow">Сохранённые сессии</div>
               <ul className="recent-list">
                 {sessions.length === 0 ? (
-                  <li className="muted" style={{ padding: '6px 0', fontSize: 12 }}>
-                    пока пусто — создайте новую сессию или нажмите «Демо: лист киви»
-                  </li>
+                  <li className="recent-empty">Нет сохранённых сессий</li>
                 ) : (
                   sessions.map((m) => (
                     <li key={m.id} className="recent-item" onClick={() => openSession(m.id)}>
@@ -763,13 +742,13 @@ export default function App() {
                       <span className="recent-actions" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
-                          className="recent-action recent-rename"
+                          className="recent-action"
                           onClick={() => {
                             setRenameTarget(m);
                             setRenameValue(m.name);
                           }}
                         >
-                          Переименовать
+                          Имя
                         </button>
                         <button
                           type="button"
@@ -800,11 +779,12 @@ export default function App() {
               <span className="stage-n">&larr;</span>
               <span className="stage-l">Сессии</span>
             </button>
+            <div className="stages-divider" />
             <button
               className={`stage ${stage === 'capture' ? 'active' : ''} ${ready ? 'done' : ''}`}
               onClick={() => setStage('capture')}
             >
-              <span className="stage-n">1</span>
+              <span className="stage-n">01</span>
               <span className="stage-l">Сканы</span>
             </button>
             <button
@@ -812,7 +792,7 @@ export default function App() {
               disabled={!ready}
               onClick={() => setStage('process')}
             >
-              <span className="stage-n">2</span>
+              <span className="stage-n">02</span>
               <span className="stage-l">Расчёт</span>
             </button>
             <button
@@ -820,7 +800,7 @@ export default function App() {
               disabled={!done}
               onClick={() => setStage('results')}
             >
-              <span className="stage-n">3</span>
+              <span className="stage-n">03</span>
               <span className="stage-l">Результат</span>
             </button>
           </nav>
@@ -831,11 +811,10 @@ export default function App() {
               <div>
                 <div className="stage-heading">
                   <div>
-                    <div className="eyebrow">Этап 1 / Импорт исходников</div>
-                    <h2 className="stage-title">Загрузите четыре поворота</h2>
+                    <div className="eyebrow">01 / Исходные данные</div>
+                    <h2 className="stage-title">Четыре поворота</h2>
                     <p className="stage-lead">
-                      Добавьте четыре скана под углами 0°, 90°, 180° и 270° по часовой стрелке (PNG
-                      8/16 бит, TIFF 8/16 бит, WebP или JPEG) либо загрузите встроенный демо-набор.
+                      Сканы 0°, 90°, 180°, 270° по часовой стрелке (PNG/TIFF 8–16 бит, WebP, JPEG).
                     </p>
                   </div>
                   <div className="demo-bar">
@@ -845,7 +824,7 @@ export default function App() {
                       disabled={demoLoading || jobRunning}
                       onClick={() => handleLaunchDemo('kiwi', true)}
                     >
-                      Загрузить демо (лист киви)
+                      Демо: лист киви
                     </button>
                     <button
                       type="button"
@@ -853,7 +832,7 @@ export default function App() {
                       disabled={demoLoading || jobRunning}
                       onClick={() => handleLaunchDemo('synthetic', true)}
                     >
-                      Синтетический барельеф
+                      Демо: барельеф
                     </button>
                   </div>
                 </div>
@@ -874,14 +853,9 @@ export default function App() {
                   }}
                 >
                   <div>
-                    <b style={{ color: 'var(--amber)' }}>Пакетное перетаскивание:</b> перетащите все
-                    4 файла сюда одновременно (<span className="mono">k0..k3</span> распределятся
-                    автоматически по имени или порядку). Сканируйте одну и ту же сторону образца,
-                    поворачивая его на{' '}
-                    <span className="mono" style={{ color: 'var(--amber)' }}>
-                      90° по часовой стрелке
-                    </span>
-                    .
+                    <b>Пакетный импорт:</b> перетащите все 4 файла сюда (
+                    <span className="mono">k0..k3</span> определяются по имени или порядку; поворот{' '}
+                    <span className="mono">90° по часовой стрелке</span>).
                   </div>
                   <div>
                     <button
@@ -889,7 +863,7 @@ export default function App() {
                       className="btn btn--sm"
                       onClick={() => batchFileInputRef.current?.click()}
                     >
-                      Выбрать 4 файла…
+                      Выбрать файлы
                     </button>
                     <input
                       ref={batchFileInputRef}
@@ -991,12 +965,10 @@ export default function App() {
               <div>
                 <div className="stage-heading">
                   <div>
-                    <div className="eyebrow">Этап 2 / Реконструкция</div>
-                    <h2 className="stage-title">Параметры и расчёт</h2>
+                    <div className="eyebrow">02 / Реконструкция</div>
+                    <h2 className="stage-title">Параметры расчёта</h2>
                     <p className="stage-lead">
-                      Настройте совмещение кадров, подавление бликов, расчёт BRDF-шероховатости и
-                      FFT-интегрирование высот. Все вычисления выполняются локально в фоновом потоке
-                      Web Worker.
+                      Совмещение кадров, робастный солвер нормалей, BRDF-шероховатость и FFT-высота.
                     </p>
                   </div>
                   <div
@@ -1005,22 +977,13 @@ export default function App() {
                     }`}
                   >
                     <span className="led" />
-                    <div>
-                      <b>
-                        {jobRunning
-                          ? 'Идёт реконструкция'
-                          : done
-                          ? 'Карты рассчитаны'
-                          : 'Готово к запуску'}
-                      </b>
-                      <small>
-                        {jobRunning
-                          ? `Этап: ${PSTAGES[Math.min(progress.stage, PSTAGES.length - 1)]}…`
-                          : done
-                          ? 'Можно пересчитать с новыми параметрами.'
-                          : 'Все четыре скана загружены.'}
-                      </small>
-                    </div>
+                    <b>
+                      {jobRunning
+                        ? PSTAGES[Math.min(progress.stage, PSTAGES.length - 1)]
+                        : done
+                        ? 'Рассчитано'
+                        : 'Готово к запуску'}
+                    </b>
                   </div>
                 </div>
 
@@ -1030,10 +993,7 @@ export default function App() {
                     <div className="settings-section">
                       <div className="settings-title">
                         <span>01</span>
-                        <div>
-                          <b>Набор объектов</b>
-                          <small>Один образец или независимая сборка нескольких объектов в атлас.</small>
-                        </div>
+                        <b>Набор объектов</b>
                       </div>
                       <ToggleField
                         label="Несколько отдельных объектов"
@@ -1063,10 +1023,7 @@ export default function App() {
                     <div className="settings-section">
                       <div className="settings-title">
                         <span>02</span>
-                        <div>
-                          <b>Фотометрия и выравнивание</b>
-                          <small>Как совмещённые сканы преобразуются в поле нормалей.</small>
-                        </div>
+                        <b>Фотометрия и выравнивание</b>
                       </div>
                       <SelectField
                         label="Сторона лампы сканера"
@@ -1125,10 +1082,7 @@ export default function App() {
                     <div className="settings-section">
                       <div className="settings-title">
                         <span>03</span>
-                        <div>
-                          <b>Карты материала и PBR-шероховатость</b>
-                          <small>Микрофасетные модели блеска, FFT-высота и обработка краёв.</small>
-                        </div>
+                        <b>Карты материала и шероховатость</b>
                       </div>
                       <ToggleField
                         label="Карта шероховатости (Roughness)"
@@ -1238,10 +1192,7 @@ export default function App() {
                     <div className="settings-section">
                       <div className="settings-title">
                         <span>04</span>
-                        <div>
-                          <b>Производительность в браузере</b>
-                          <small>Масштаб рабочего разрешения и автокадрирование.</small>
-                        </div>
+                        <b>Производительность</b>
                       </div>
                       <ToggleField
                         label="Автообрезка пустых полей (ROI)"
@@ -1461,21 +1412,16 @@ export default function App() {
               <div>
                 <div className="stage-heading" style={{ marginBottom: 14 }}>
                   <div>
-                    <div className="eyebrow">Этап 3 / Световая лаборатория</div>
-                    <h2 className="stage-title">Результаты и интерактивное освещение</h2>
-                    <p className="stage-lead">
-                      Перемещайте источник света над образцом в реальном времени (диффузная модель +
-                      микрофасетный блик GGX), изучайте 16-битные текстуры и карты диагностики или
-                      выгрузите весь набор одним ZIP-архивом.
-                    </p>
+                    <div className="eyebrow">03 / Просмотр и экспорт</div>
+                    <h2 className="stage-title">Результаты</h2>
                   </div>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <button
                       type="button"
                       className="btn btn--primary btn--sm"
                       onClick={handleDownloadZip}
                     >
-                      Скачать все карты (.zip)
+                      Скачать архив (.zip)
                     </button>
                   </div>
                 </div>
